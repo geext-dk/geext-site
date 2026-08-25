@@ -29,6 +29,11 @@ export const siteConfig = {
         icon: "github",
         href: "https://github.com/geext-dk",
       },
+      {
+        label: "Fediverse",
+        icon: "fediverse",
+        href: "https://social.geext.xyz/@geext"
+      }
     ],
   },
 } as const;
