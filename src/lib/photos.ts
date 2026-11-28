@@ -18,6 +18,7 @@ type SourcePhoto = {
     shutterSpeed: string | null;
     iso: string | number | null;
     film: string | null;
+    cameraMake?: string | null;
     cameraModel: string | null;
     lensModel: string | null;
     focalLength: string | null;
@@ -123,10 +124,11 @@ export function photoCountLabel(count: number) {
 
 function normalizePhoto(photo: SourcePhoto): Photo {
   const date = normalizeDate(photo.metadata.date);
+  const camera = [photo.metadata.cameraMake, photo.metadata.cameraModel].filter(Boolean).join(" ");
 
   return {
     ...photo,
-    camera: photo.metadata.cameraModel ?? cameraFromRoll(photo.roll) ?? "Unknown Camera",
+    camera: camera || cameraFromRoll(photo.roll) || "Unknown Camera",
     film: photo.metadata.film ?? "Unknown Film",
     dateDisplay: date.display,
     timestamp: date.timestamp,

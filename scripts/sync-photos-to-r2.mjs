@@ -251,6 +251,7 @@ const PHOTO_EXIF_TAGS = [
   "-ShutterSpeed",
   "-ISO",
   "-Subject",
+  "-Make",
   "-CameraModelName",
   "-Model",
   "-LensModel",
@@ -345,6 +346,26 @@ function rollFilmFallback(folder) {
   return folder.slice(commaIndex + 1).trim() || null;
 }
 
+export function cameraMetadataForSource(data, rollFolder) {
+  const cameraName =
+    String(firstPresent(data, ["CameraModelName", "Model"]) ?? "").trim() ||
+    subjectValue(data, "Camera:")?.trim() ||
+    rollCameraFallback(rollFolder);
+  // Older exports can have a full camera name only in the tag or roll folder.
+  const cameraMake =
+    String(data.Make ?? "").trim() ||
+    cameraName?.match(/^(Canon|Kodak|LOMO|Nikon|Pentax|Yashica)\s+/i)?.[1] ||
+    null;
+  const cameraModel =
+    cameraMake &&
+    cameraName?.toLowerCase().startsWith(cameraMake.toLowerCase()) &&
+    /\s/.test(cameraName.charAt(cameraMake.length))
+      ? cameraName.slice(cameraMake.length).trimStart()
+      : cameraName;
+
+  return { cameraMake, cameraModel };
+}
+
 function metadataForSource(data, roll, rollFolder, filename) {
   return {
     filename,
@@ -355,10 +376,7 @@ function metadataForSource(data, roll, rollFolder, filename) {
       shutterSpeed: firstPresent(data, ["ExposureTime", "ShutterSpeed"]),
       iso: data.ISO ?? null,
       film: subjectValue(data, "Film:") ?? rollFilmFallback(rollFolder),
-      cameraModel:
-        firstPresent(data, ["CameraModelName", "Model"]) ??
-        subjectValue(data, "Camera:") ??
-        rollCameraFallback(rollFolder),
+      ...cameraMetadataForSource(data, rollFolder),
       lensModel: firstPresent(data, ["LensModel", "Lens"]),
       focalLength: firstPresent(data, ["FocalLength"]),
       city:
