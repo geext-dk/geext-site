@@ -78,10 +78,11 @@ const getProjectActionLabel = (linkType: "appstore" | "simple" | undefined) =>
       <div class="project-list">
         {
           featuredProjects.map((project) => {
+            const titleUrl = project.websiteUrl ?? project.url;
             return (
               <article class="project-entry">
-                {project.url ? (
-                  <a class="project-title-link" href={project.url}>
+                {titleUrl ? (
+                  <a class="project-title-link" href={titleUrl}>
                     {project.title}
                   </a>
                 ) : (

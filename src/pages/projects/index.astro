@@ -20,7 +20,7 @@ const getProjectActionLabel = (linkType: "appstore" | "simple" | undefined) =>
             class="project-section"
             aria-labelledby={`project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
           >
-            <span class="project-image">
+            <span class:list={["project-image", { square: project.squareImage }]}>
               <img src={project.image} alt="" loading="lazy" decoding="async" />
             </span>
             <div class="project-copy">
@@ -31,6 +31,11 @@ const getProjectActionLabel = (linkType: "appstore" | "simple" | undefined) =>
               </h2>
               <p>{project.description}</p>
               <div class="project-actions">
+                {project.websiteUrl ? (
+                  <a class="project-action" href={project.websiteUrl}>
+                    Visit website
+                  </a>
+                ) : null}
                 {project.url ? (
                   <a
                     class:list={[
@@ -130,6 +135,10 @@ const getProjectActionLabel = (linkType: "appstore" | "simple" | undefined) =>
     border-radius: 50%;
     background: #ece8df;
     overflow: hidden;
+  }
+
+  .project-image.square {
+    border-radius: 0;
   }
 
   .project-image img {
